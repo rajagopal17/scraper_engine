@@ -1,17 +1,21 @@
 url: https://reliefweb.int/jobs
 domain: reliefweb.int
 created_at: '2026-11-13'
-last_verified_at: '2026-11-13'
+last_verified_at: '2026-11-27'
 fetch_method: rendered
+multi_record: true
+item_selector: article.rw-river-article
 fields:
   project_details:
-    method: ai_judged
     selector: null
     attribute: null
     rule: null
-    ai_prompt: Summarize the non-capital-intensive aspects of the project listings
-      from the ReliefWeb jobs page, focusing on education, health, and community engagement.
+    ai_prompt: This page lists humanitarian job/consultancy postings, each with a title, Organization,
+      Posted date, Closing date, and country. Ignore the search-filter UI text at the top.
+      Start with the listing's exact title as shown on the page, then the hiring/tendering
+      organization, then a 1-2 sentence summary of the work. Max 1000 words.
     literal_value: null
+    method: ai_judged
   source_url:
     method: literal
     selector: null
@@ -20,34 +24,38 @@ fields:
     ai_prompt: null
     literal_value: https://reliefweb.int/jobs
   region:
-    method: selector
-    selector: .job-country
-    attribute: text
+    selector: null
+    attribute: null
     rule: null
-    ai_prompt: null
+    ai_prompt: Give the listing's country (and city if shown). Within each LISTING block the
+      country line(s) come before the job title; '+ N more' means additional countries. If
+      no country is shown, respond NONE.
     literal_value: null
+    method: ai_judged
   active:
-    method: rule
     selector: null
     attribute: null
     rule: end_date >= run_date -> true; else -> false
     ai_prompt: null
     literal_value: null
+    method: rule
   start_date:
-    method: selector
-    selector: .job-posted-date
-    attribute: text
+    selector: null
+    attribute: null
     rule: null
-    ai_prompt: null
+    ai_prompt: Give the listing's "Posted" date, formatted YYYY-MM-DD.
     literal_value: null
+    method: ai_judged
   end_date:
-    method: selector
-    selector: .job-closing-date
-    attribute: text
+    selector: null
+    attribute: null
     rule: null
-    ai_prompt: null
+    ai_prompt: Give the listing's "Closing date", formatted YYYY-MM-DD.
     literal_value: null
-dedup_key_fields: null
+    method: ai_judged
+dedup_key_fields:
+- project_details
+- end_date
 auth:
   login_type: none
   login_url: null

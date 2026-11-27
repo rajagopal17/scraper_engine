@@ -1,17 +1,20 @@
 url: https://careerone.vn/jobs/
 domain: careerone.vn
 created_at: '2026-11-13'
-last_verified_at: '2026-11-13'
+last_verified_at: '2026-11-27'
 fetch_method: rendered
+multi_record: true
 fields:
   project_details:
-    method: ai_judged
-    selector: table.job-table tbody tr
+    selector: null
     attribute: null
     rule: null
-    ai_prompt: Extract and summarize project details from the job listings table on
-      this page, ensuring they meet the criteria of non-capital-intensive projects.
+    ai_prompt: 'This page is a table of development-sector job/consultancy listings in Vietnam,
+      one per row (columns: Job Title, Organization, Deadline, Location). Start with the listing''s
+      exact title as shown on the page, then the hiring/tendering organization, then a 1-2
+      sentence summary of the work. Max 1000 words.'
     literal_value: null
+    method: ai_judged
   source_url:
     method: literal
     selector: null
@@ -20,36 +23,38 @@ fields:
     ai_prompt: null
     literal_value: https://careerone.vn/jobs/
   region:
-    method: selector
-    selector: table.job-table tbody tr td:nth-child(4)
-    attribute: null
-    rule: null
-    ai_prompt: null
-    literal_value: null
-  active:
-    method: rule
     selector: null
     attribute: null
-    rule: end_date >= current_date -> true
+    rule: null
+    ai_prompt: Give the row's Location column plus the country, e.g. "Da Nang, Vietnam". If
+      Location is blank, infer the province from the title if one is named, else just "Vietnam".
+      "Home based" -> "Home based, Vietnam".
+    literal_value: null
+    method: ai_judged
+  active:
+    selector: null
+    attribute: null
+    rule: end_date >= run_date -> true; else -> false
     ai_prompt: null
     literal_value: null
+    method: rule
   start_date:
-    method: selector
-    selector: table.job-table tbody tr td:nth-child(3)
+    selector: null
     attribute: null
     rule: null
-    ai_prompt: null
+    ai_prompt: The listing shows no start/posted date -- respond NONE.
     literal_value: null
+    method: ai_judged
   end_date:
-    method: selector
-    selector: table.job-table tbody tr td:nth-child(3)
+    selector: null
     attribute: null
     rule: null
-    ai_prompt: null
+    ai_prompt: Give the row's Deadline column, formatted YYYY-MM-DD.
     literal_value: null
+    method: ai_judged
 dedup_key_fields:
 - project_details
-- source_url
+- end_date
 auth:
   login_type: none
   login_url: null

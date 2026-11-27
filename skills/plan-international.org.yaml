@@ -1,17 +1,20 @@
 url: https://plan-international.org/calls-tender/
 domain: plan-international.org
 created_at: '2026-11-13'
-last_verified_at: '2026-11-13'
+last_verified_at: '2026-11-27'
 fetch_method: static
+multi_record: true
 fields:
   project_details:
-    method: ai_judged
     selector: null
     attribute: null
     rule: null
-    ai_prompt: Extract and summarize the non-capital-intensive project details found
-      on the provided page. Focus on education, health, or community programs.
+    ai_prompt: This page lists Plan International's active calls for tender (ITT/RFP), each
+      with a reference title and a submission deadline. Start with the listing's exact title
+      as shown on the page, then the hiring/tendering organization, then a 1-2 sentence summary
+      of the work. Max 1000 words.
     literal_value: null
+    method: ai_judged
   source_url:
     method: literal
     selector: null
@@ -20,34 +23,37 @@ fields:
     ai_prompt: null
     literal_value: https://plan-international.org/calls-tender/
   region:
-    method: selector
-    selector: meta[property='og:locale']
-    attribute: content
-    rule: null
-    ai_prompt: null
-    literal_value: null
-  active:
-    method: rule
     selector: null
     attribute: null
-    rule: end_date > today -> true
+    rule: null
+    ai_prompt: Give the country/area the tender relates to if stated in the title or text;
+      if it is a global/HQ tender, respond "Global".
+    literal_value: null
+    method: ai_judged
+  active:
+    selector: null
+    attribute: null
+    rule: end_date >= run_date -> true; else -> false
     ai_prompt: null
     literal_value: null
+    method: rule
   start_date:
-    method: selector
-    selector: meta[property='article:published_time']
-    attribute: content
+    selector: null
+    attribute: null
     rule: null
-    ai_prompt: null
+    ai_prompt: The listing shows no start/posted date -- respond NONE.
     literal_value: null
+    method: ai_judged
   end_date:
-    method: selector
-    selector: meta[property='article:modified_time']
-    attribute: content
+    selector: null
+    attribute: null
     rule: null
-    ai_prompt: null
+    ai_prompt: Give the response/submission deadline, formatted YYYY-MM-DD.
     literal_value: null
-dedup_key_fields: null
+    method: ai_judged
+dedup_key_fields:
+- project_details
+- end_date
 auth:
   login_type: none
   login_url: null

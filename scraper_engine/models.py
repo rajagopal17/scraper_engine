@@ -51,6 +51,12 @@ class Skill(BaseModel):
     # criteria is extracted as its own record, in one combined AI call
     # (extract_multi_records) rather than one call per field per row.
     multi_record: bool = False
+    # Optional, multi_record only: CSS selector matching one element per
+    # listing. When set, the AI sees the page as delimited per-listing blocks
+    # instead of one flattened text blob, so a listing's details (e.g. a
+    # country label rendered in the next card's header) can't be misattributed
+    # to a neighbouring listing.
+    item_selector: str | None = None
     dedup_key_fields: list[str] | None = None  # natural key; None => content hash fallback
     auth: AuthConfig = Field(default_factory=AuthConfig)
     pagination: PaginationConfig = Field(default_factory=PaginationConfig)

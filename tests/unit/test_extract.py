@@ -199,6 +199,35 @@ def test_multi_record_extraction_returns_one_record_per_json_array_item():
     assert llm.calls == 1  # one combined call, not one per field per row
 
 
+_LISTING_HTML = """
+<html><body><nav>Filter: Sudan Kenya</nav>
+<article class="job"><h3>Job A</h3><p>Closing 1 Dec</p></article>
+<article class="job"><p class="country">Sudan</p><h3>Job B</h3><p>Closing 2 Dec</p></article>
+</body></html>
+"""
+
+
+def test_multi_record_item_selector_sends_delimited_listing_blocks():
+    skill = _multi_skill().model_copy(update={"item_selector": "article.job"})
+    budget = AiCallBudget(per_site_limit=10, per_run_limit=10)
+    llm = _FakeLLM("[]")
+    extract_multi_records(_LISTING_HTML, "https://tenders.example.org/list", skill, "context", Settings(), llm, budget)
+
+    sent = llm.last_kwargs["user_content"]
+    assert "=== LISTING 1 ===\nJob A" in sent
+    assert "=== LISTING 2 ===\nSudan\nJob B" in sent  # country stays inside its own listing block
+    assert "Filter:" not in sent  # page chrome outside listings is dropped
+
+
+def test_multi_record_item_selector_falls_back_to_page_text_when_no_match():
+    skill = _multi_skill().model_copy(update={"item_selector": "div.nope"})
+    budget = AiCallBudget(per_site_limit=10, per_run_limit=10)
+    llm = _FakeLLM("[]")
+    extract_multi_records(_LISTING_HTML, "https://tenders.example.org/list", skill, "context", Settings(), llm, budget)
+
+    assert "Filter:" in llm.last_kwargs["user_content"]
+
+
 def test_multi_record_extraction_empty_array_returns_no_records():
     skill = _multi_skill()
     budget = AiCallBudget(per_site_limit=10, per_run_limit=10)

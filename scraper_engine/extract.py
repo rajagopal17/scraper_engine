@@ -160,7 +160,15 @@ def extract_multi_records(
     many candidates.
     """
     soup = BeautifulSoup(html, "html.parser")
-    page_text = soup.get_text(separator="\n", strip=True)
+    items_el = soup.select(skill.item_selector) if skill.item_selector else []
+    if items_el:
+        page_text = "\n\n".join(
+            f"=== LISTING {i} ===\n{el.get_text(separator=chr(10), strip=True)}" for i, el in enumerate(items_el, 1)
+        )
+    else:
+        if skill.item_selector:
+            logger.warning("item_selector %r matched nothing on %s; falling back to full page text", skill.item_selector, url)
+        page_text = soup.get_text(separator="\n", strip=True)
 
     ai_fields = {name: spec for name, spec in skill.fields.items() if spec.method == "ai_judged" and spec.ai_prompt}
     if llm is None or not ai_fields:
